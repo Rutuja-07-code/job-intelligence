@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..dependencies import get_current_user
-from ..schemas import ProfileCreate, ProfileResponse, SkillCreate
+from ..schemas import ProfileCreate, ProfileResponse, SkillCreate, SkillUpdate
 from ..models import Profile, Skill
 
 router = APIRouter(
@@ -133,3 +133,89 @@ def get_skills(
     )
 
     return skills
+
+
+@router.put("/skills/{skill_id}")
+def update_skill(
+    skill_id: int,
+    skill_data: SkillUpdate,
+    db: Session = Depends(get_db),
+    user_id: int = Depends(get_current_user)
+):
+    profile = (
+        db.query(Profile)
+        .filter(Profile.user_id == user_id)
+        .first()
+    )
+
+    if profile is None:
+        raise HTTPException(status_code=404, detail="Profile not found")
+
+    skill = (
+        db.query(Skill)
+        .filter(
+            Skill.id == skill_id,
+            Skill.profile_id == profile.id
+        )
+        .first()
+    )
+
+    if skill is None:
+        raise HTTPException(status_code=404, detail="Skill not found")
+
+    new_name = skill_data.name.strip()
+
+    if not new_name:
+        raise HTTPException(status_code=400, detail="Skill name cannot be empty")
+
+    duplicate = (
+        db.query(Skill)
+        .filter(
+            Skill.profile_id == profile.id,
+            Skill.name == new_name,
+            Skill.id != skill_id
+        )
+        .first()
+    )
+
+    if duplicate:
+        raise HTTPException(status_code=409, detail="Skill already exists")
+
+    skill.name = new_name
+    db.commit()
+    db.refresh(skill)
+
+    return skill
+
+
+@router.delete("/skills/{skill_id}")
+def delete_skill(
+    skill_id: int,
+    db: Session = Depends(get_db),
+    user_id: int = Depends(get_current_user)
+):
+    profile = (
+        db.query(Profile)
+        .filter(Profile.user_id == user_id)
+        .first()
+    )
+
+    if profile is None:
+        raise HTTPException(status_code=404, detail="Profile not found")
+
+    skill = (
+        db.query(Skill)
+        .filter(
+            Skill.id == skill_id,
+            Skill.profile_id == profile.id
+        )
+        .first()
+    )
+
+    if skill is None:
+        raise HTTPException(status_code=404, detail="Skill not found")
+
+    db.delete(skill)
+    db.commit()
+
+    return {"message": "Skill deleted successfully"}

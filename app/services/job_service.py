@@ -107,7 +107,10 @@ def import_jobs(jobs: list, db: Session, user_id: int):
             skipped += 1
             continue
 
-        # 5. Create job
+        # 5. Extract skills from Ollama
+        skills = extract_skills(description)
+
+        # 6. Create job
         new_job = Job(
             user_id=user_id,
             company_id=company.id,
@@ -115,13 +118,9 @@ def import_jobs(jobs: list, db: Session, user_id: int):
             description=description,
             location=location
         )
-
         try:
             db.add(new_job)
             db.flush()
-
-            # 6. Extract skills
-            skills = extract_skills(description)
 
             # 7. Save skills as job requirements
             for skill in skills:

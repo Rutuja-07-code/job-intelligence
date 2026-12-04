@@ -74,3 +74,6 @@ class JobRecommendationResponse(BaseModel):
     match_score: float
     matched_skills: list[str]
     missing_skills: list[str]
+    
+class SkillUpdate(BaseModel):
+    name: str

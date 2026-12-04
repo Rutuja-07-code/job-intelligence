@@ -6,6 +6,7 @@ import Login from "./pages/Login"
 import Dashboard from "./pages/Dashboard"
 import Jobs from "./pages/Jobs"
 import ProtectedRoute from "./components/ProtectedRoute"
+import Profile from "./pages/Profile"
 
 function App() {
   return (
@@ -33,6 +34,14 @@ function App() {
           element={
             <ProtectedRoute>
               <RecommendedJobs />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <Profile />
             </ProtectedRoute>
           }
         />
