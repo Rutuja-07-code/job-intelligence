@@ -2,7 +2,7 @@ from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from ..models import Profile, Skill, Job
-
+from .matching_service import match_skill_lists
 
 def get_job_recommendations(db: Session, user_id: int):
 
@@ -28,11 +28,10 @@ def get_job_recommendations(db: Session, user_id: int):
             detail="Please add skills to your profile first"
         )
 
-    # Normalize skills for case-insensitive comparison
-    user_skill_map = {
-        skill.name.strip().casefold(): skill.name
-        for skill in user_skills
-    }
+    # Convert database Skill objects into a list of strings
+    user_skill_names = [
+        skill.name for skill in user_skills
+    ]
 
     # 3. Get jobs belonging to this user
     jobs = db.query(Job).filter(
@@ -48,46 +47,24 @@ def get_job_recommendations(db: Session, user_id: int):
             requirement.skill_name
             for requirement in job.requirements
         ]
-
-        required_skill_map = {
-            skill.strip().casefold(): skill
-            for skill in required_skills
-        }
-
-        matched_skills = [
-            user_skill_map[skill]
-            for skill in required_skill_map
-            if skill in user_skill_map
-        ]
-
-        missing_skills = [
-            skill
-            for skill in required_skill_map.values()
-            if skill.casefold() not in user_skill_map
-        ]
-
-        total_required = len(required_skill_map)
-        total_matched = len(matched_skills)
-
-        # 5. Calculate matching percentage
-        score = (
-            (total_matched / total_required) * 100
-            if total_required > 0
-            else 0
+        # Delegate matching to matching_service.py
+        match_result = match_skill_lists(
+            user_skills=user_skill_names,
+            required_skills=required_skills
         )
-
-        # 6. Store recommendation
+        
+        # 5. Store recommendation
         recommendations.append({
             "job_id": job.id,
             "job_title": job.title,
             "company_name": job.company.name,
             "location": job.location,
-            "match_score": round(score, 2),
-            "matched_skills": matched_skills,
-            "missing_skills": missing_skills
+            "match_score": match_result["match_score"],
+            "matched_skills": match_result["matched_skills"],
+            "missing_skills": match_result["missing_skills"]
         })
 
-    # 7. Rank jobs from highest score to lowest
+    # 6. Rank jobs from highest score to lowest
     recommendations.sort(
         key=lambda item: item["match_score"],
         reverse=True

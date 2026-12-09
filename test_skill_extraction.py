@@ -1,28 +1,26 @@
 
-from app.services.skill_extraction_service import extract_skills
+from pprint import pprint
 
-test_descriptions = [
-    """
-    We are looking for a Python backend developer.
-    Required skills: Python, FastAPI, PostgreSQL, Docker,
-    REST APIs and Git. Experience with teamwork is preferred.
-    """,
+from app.services.matching_service import match_skill_lists
 
-    """
-    We need an AI engineer with experience in RAG,
-    LangChain, Python and vector databases.
-    Knowledge of cloud infrastructure and analytics tools
-    is also desirable.
-    """,
 
-    """
-    The candidate should have experience building data pipelines,
-    distributed systems and CI/CD workflows.
-    Experience with JavaScript, React and MySQL is required.
-    """
+user_skills = [
+    "Python",
+    "FastAPI",
+    "PostgreSQL",
+    "Docker"
 ]
 
-for index, description in enumerate(test_descriptions, start=1):
-    print(f"\nTEST {index}")
-    skills = extract_skills(description)
-    print(skills)
+required_skills = [
+    "Python programming",
+    "Postgres database",
+    "AWS",
+    "Docker"
+]
+
+result = match_skill_lists(
+    user_skills,
+    required_skills
+)
+
+pprint(result)
