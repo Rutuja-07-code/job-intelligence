@@ -63,6 +63,11 @@ class Job(Base):
     back_populates="job",
     cascade="all, delete-orphan"
 )
+    saved_by_users = relationship(
+        "SavedJob",
+        back_populates="job",
+        cascade="all, delete-orphan"
+    )
 
 class User(Base):
     __tablename__ = "users"
@@ -76,6 +81,11 @@ class User(Base):
         "Profile",
         back_populates="user",
         uselist=False
+    )
+    saved_jobs = relationship(
+        "SavedJob",
+        back_populates="user",
+        cascade="all, delete-orphan"
     )
 
 class Skill(Base):
@@ -150,3 +160,43 @@ class JobRequirement(Base):
     skill_name = Column(String(100), nullable=False)
 
     job = relationship("Job", back_populates="requirements")
+
+class SavedJob(Base):
+    __tablename__ = "saved_jobs"
+
+    __table_args__ = (
+        UniqueConstraint(
+            "user_id",
+            "job_id",
+            name="unique_user_saved_job"
+        ),
+    )
+
+    id = Column(Integer, primary_key=True)
+
+    user_id = Column(
+        Integer,
+        ForeignKey("users.id"),
+        nullable=False
+    )
+
+    job_id = Column(
+        Integer,
+        ForeignKey("jobs.id"),
+        nullable=False
+    )
+
+    saved_at = Column(
+        DateTime,
+        server_default=func.now()
+    )
+
+    user = relationship(
+        "User",
+        back_populates="saved_jobs"
+    )
+
+    job = relationship(
+        "Job",
+        back_populates="saved_by_users"
+    )
