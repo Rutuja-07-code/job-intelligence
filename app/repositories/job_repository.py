@@ -32,12 +32,12 @@ def get_company_jobs(
 
     return jobs
     
-def get_jobs_with_company(db: Session, user_id: int):
+def get_jobs_with_company(db: Session):
 
     results = (
         db.query(Job, Company)
         .join(Company, Job.company_id == Company.id)
-        .filter(Job.user_id == user_id)
+        
         .all()
     )
 
