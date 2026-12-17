@@ -18,16 +18,14 @@ def create_job(db: Session,job: Job
 
 def get_company_jobs(
     db: Session,
-    company_id: int,
-    user_id: int
+    company_id: int
 ):
     jobs = (
         db.query(Job)
         .filter(
-            Job.company_id == company_id,
-            Job.user_id == user_id
-        )
+            Job.company_id == company_id
         .all()
+    )
     )
 
     return jobs

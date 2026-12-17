@@ -7,6 +7,7 @@ from sqlalchemy.engine import URL
 import pytest
 from app.models import User, Job
 
+
 load_dotenv()
 
 TEST_DATABASE_URL=URL.create(

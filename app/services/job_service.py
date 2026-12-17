@@ -48,25 +48,25 @@ def create_job(
             status_code=409,
             detail="A job with this title already exists for this company"
         )
-#get job
+#get company, company with zero job also valid
 def get_company_jobs(
     company_id: int,
-    db: Session,
-    user_id: int
+    db: Session
 ):
-    jobs=find_company_jobs(db, company_id, user_id)
-
-    if jobs is None:
+    company = db.query(Company).filter(
+        Company.id == company_id
+    ).first()
+    if company is None:
         raise HTTPException(
             status_code=404,
             detail="Company not found"
         )
 
-    return jobs
+    return find_company_jobs(db, company_id)
 
 #retrive comapany any info while also want info fro job
-def get_jobs(db: Session, user_id: int):
-    return get_jobs_with_company(db, user_id)
+def get_jobs(db: Session):
+    return get_jobs_with_company(db)
 
 def import_jobs(jobs: list, db: Session, user_id: int):
 
