@@ -33,10 +33,8 @@ def get_job_recommendations(db: Session, user_id: int):
         skill.name for skill in user_skills
     ]
 
-    # 3. Get jobs belonging to this user
-    jobs = db.query(Job).filter(
-        Job.user_id == user_id
-    ).all()
+    # 3.  Get all jobs from the shared job catalog
+    jobs = db.query(Job).all()
 
     recommendations = []
 

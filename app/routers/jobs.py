@@ -44,7 +44,7 @@ def get_company_jobs_endpoint(
     db: Session = Depends(get_db),
     current_user: int = Depends(get_current_user)
 ):
-    return get_company_jobs(company_id, db, current_user)
+    return get_company_jobs(company_id, db)
 
 #retrive comapany any info while also want info fro job
 from ..services.job_service import get_jobs
@@ -52,7 +52,7 @@ from ..services.job_service import get_jobs
 def get_jobs_endpoint(
     db: Session = Depends(get_db),
     current_user: int = Depends(get_current_user)):
-    return get_jobs(db, current_user)
+    return get_jobs(db)
 
 
 @router.post(
